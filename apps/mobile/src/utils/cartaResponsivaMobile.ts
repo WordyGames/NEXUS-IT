@@ -148,7 +148,8 @@ const buildHtml = (
 
   const googleAccountForNotes = equipment.specs.googleAccountEmail?.trim() || '________________________';
   const googlePasswordForNotes = equipment.specs.googleAccountPassword?.trim() || '________________________';
-  const notesSection = `
+  const usesAccount = ['phone', 'tablet', 'laptop', 'desktop'].includes(String(equipment.type));
+  const notesSection = !usesAccount ? '' : `
     <div class="section">
       <h3 class="section-title">NOTAS ADICIONALES</h3>
       <table class="info">

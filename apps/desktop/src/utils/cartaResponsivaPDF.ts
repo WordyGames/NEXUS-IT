@@ -191,11 +191,14 @@ export const generateCartaResponsivaPDF = async (data: CartaResponsivaData): Pro
   yPos += compactLayout.sectionGap;
 
   // ===== NOTAS ADICIONALES =====
-  addSectionTitle('NOTAS ADICIONALES');
-  doc.setTextColor(0, 0, 0);
-  doc.setFontSize(10);
-  addField('Cuenta Google', equipment.specs.googleAccountEmail || '________________________');
-  addField('Clave', equipment.specs.googleAccountPassword || '________________________');
+  // La cuenta y clave solo aplican a equipos que usan cuenta (celular, tablet, laptop, PC de escritorio).
+  if (['phone', 'tablet', 'laptop', 'desktop'].includes(String(equipment.type))) {
+    addSectionTitle('NOTAS ADICIONALES');
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(10);
+    addField('Cuenta Google', equipment.specs.googleAccountEmail || '________________________');
+    addField('Clave', equipment.specs.googleAccountPassword || '________________________');
+  }
 
   // ===== BLOQUE DE FIRMAS =====
   // Posicionar firmas de forma dinámica para evitar solapamiento con el contenido.
