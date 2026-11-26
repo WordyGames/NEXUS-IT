@@ -196,7 +196,8 @@ export const generateCartaResponsivaPDF = async (data: CartaResponsivaData): Pro
     addSectionTitle('NOTAS ADICIONALES');
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(10);
-    addField('Cuenta Google', equipment.specs.googleAccountEmail || '________________________');
+    const isComputer = ['laptop', 'desktop'].includes(String(equipment.type));
+    addField(isComputer ? 'Correo Empresarial' : 'Cuenta Google', equipment.specs.googleAccountEmail || '________________________');
     addField('Clave', equipment.specs.googleAccountPassword || '________________________');
   }
 

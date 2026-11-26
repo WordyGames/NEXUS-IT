@@ -153,7 +153,7 @@ const buildHtml = (
     <div class="section">
       <h3 class="section-title">NOTAS ADICIONALES</h3>
       <table class="info">
-        ${field('Cuenta Google', googleAccountForNotes)}
+        ${field(['laptop', 'desktop'].includes(String(equipment.type)) ? 'Correo Empresarial' : 'Cuenta Google', googleAccountForNotes)}
         ${field('Clave', googlePasswordForNotes)}
       </table>
     </div>
