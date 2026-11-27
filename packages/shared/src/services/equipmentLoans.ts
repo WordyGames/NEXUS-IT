@@ -99,16 +99,17 @@ export const createEquipmentLoan = async (input: CreateEquipmentLoanInput): Prom
   const payload = {
     equipment_id: input.equipmentId,
     company: input.company,
-    borrower_id: input.borrowerId ?? null,
+    borrower_id: input.borrowerId || null,
     borrower_name: input.borrowerName,
-    previous_assigned_to: equipment.assignedTo ?? null,
+    // assigned_to puede venir como '' (sin dueño); un uuid vacío da error 400.
+    previous_assigned_to: equipment.assignedTo || null,
     previous_assigned_to_name: previousAssignedUser?.name ?? null,
     loan_date: loanDate.toISOString().slice(0, 10),
     due_date: dueDate.toISOString().slice(0, 10),
     days: input.days,
     status: 'active',
     notes: input.notes ?? null,
-    generated_by: input.generatedBy ?? null,
+    generated_by: input.generatedBy || null,
     generated_by_name: input.generatedByName ?? null
   };
 
