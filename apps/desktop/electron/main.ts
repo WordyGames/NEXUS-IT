@@ -3,6 +3,8 @@ import { autoUpdater } from 'electron-updater';
 import { exec, execFile } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
+import { cpus, hostname, totalmem } from 'os';
+import { readFile, statfs } from 'fs/promises';
 import isDev from 'electron-is-dev';
 
 const execAsync = promisify(exec);
@@ -21,10 +23,37 @@ const getRuntimeContext = () => {
   const isMacExternalApp = process.platform === 'darwin' && process.execPath.startsWith('/Volumes/');
 
   return {
-    isPortableMode: Boolean(portableExecutableDir || portableExecutableFile || isMacExternalApp),
+    isPortableMode: Boolean(portableExecutableDir || portableExecutableFile || isMacExternalApp ||
+      (process.platform === 'linux' && process.env.APPIMAGE)),
     portableExecutableDir: portableExecutableDir || undefined,
     portableExecutableFile: portableExecutableFile || undefined,
     platform: process.platform
+  };
+};
+
+const detectLinuxSpecs = async () => {
+  const read = async (file: string) =>
+    (await readFile(file, 'utf8').catch(() => '')).trim();
+  const dmi = '/sys/class/dmi/id';
+  const [manufacturer, model, serial, release, root] = await Promise.all([
+    read(`${dmi}/sys_vendor`),
+    read(`${dmi}/product_name`),
+    read(`${dmi}/product_serial`),
+    read('/etc/os-release'),
+    statfs('/').catch(() => undefined)
+  ]);
+  const serialNumber = /^(?:none|unknown|default string|to be filled by o\.e\.m\.)$/i.test(serial)
+    ? '' : serial;
+  const formatCapacity = (bytes: number) => `${Math.round(bytes / 1024 ** 3)} GB`;
+  return {
+    manufacturer,
+    model,
+    serialNumber,
+    cpu: cpus()[0]?.model,
+    ram: formatCapacity(totalmem()),
+    storage: root ? formatCapacity(root.blocks * root.bsize) : undefined,
+    os: release.match(/^PRETTY_NAME=(.*)$/m)?.[1]?.replace(/^["']|["']$/g, '') || 'Linux',
+    hostname: hostname()
   };
 };
 
@@ -117,7 +146,7 @@ function createWindow() {
     mainWindow?.show();
     
     // Check for updates
-    if (!isDev) {
+    if (!isDev && process.platform !== 'linux') {
       setTimeout(() => {
         checkForUpdates();
       }, 3000);
@@ -175,6 +204,7 @@ ipcMain.handle('get-runtime-context', async () => {
 ipcMain.handle('detect-system-specs', async () => {
   try {
     if (process.platform === 'darwin') return detectMacSpecs();
+    if (process.platform === 'linux') return detectLinuxSpecs();
     if (process.platform !== 'win32') {
       throw new Error(`Sistema operativo no compatible para el escáner: ${process.platform}`);
     }

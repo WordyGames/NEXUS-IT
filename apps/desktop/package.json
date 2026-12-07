@@ -18,6 +18,7 @@
     "dist:win": "npm run build:react && npm run build:electron && electron-builder --win",
     "dist:portable": "npm run build:react && npm run build:electron && electron-builder --win portable",
     "dist:usb": "npm run dist:portable",
+    "dist:linux": "npm run build:react && npm run build:electron && electron-builder --linux AppImage --x64 --publish never",
     "dist:mac": "npm run build:react && npm run build:electron && electron-builder --mac",
     "dist:mac:usb": "npm run build:react && npm run build:electron && electron-builder --mac zip",
     "clean": "rimraf dist build"
@@ -37,6 +38,11 @@
         "nsis"
       ],
       "icon": "assets/icon.ico"
+    },
+    "linux": {
+      "category": "Utility",
+      "icon": "public/android-chrome-512.png",
+      "artifactName": "NEXUS-IT-Linux-${version}-${arch}.${ext}"
     },
     "mac": {
       "target": [

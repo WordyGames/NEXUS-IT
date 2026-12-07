@@ -1,0 +1,41 @@
+name: NEXUS IT Linux USB
+
+on:
+  push:
+    branches: [linux-usb]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:linux --workspace=apps/desktop
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Verify Electron starts
+        shell: bash
+        run: |
+          image=$(realpath apps/desktop/release/*.AppImage)
+          cd "$(mktemp -d)"
+          "$image" --appimage-extract >/dev/null
+          set +e
+          timeout 25s xvfb-run -a ./squashfs-root/AppRun > /tmp/nexus-start.log 2>&1
+          status=$?
+          cat /tmp/nexus-start.log
+          test "$status" -eq 124
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-IT-Linux-x64
+          path: apps/desktop/release/*.AppImage
+          if-no-files-found: error
